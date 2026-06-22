@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>螺光工坊｜AI 非遗螺钿互动创作平台 Demo</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg2: #0d1c2e;
+      --card: rgba(255, 255, 255, 0.08);
+      --card2: rgba(255, 255, 255, 0.12);
+      --line: rgba(255, 255, 255, 0.16);
+      --text: #eef7ff;
+      --muted: rgba(238, 247, 255, 0.72);
+      --gold: #f4d27b;
+      --cyan: #6ad7ff;
+      --pink: #ff91d8;
+      --green: #91f2c3;
+      --purple: #c3a7ff;
+      --danger: #ff7b7b;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(106, 215, 255, 0.18), transparent 28%),
+        radial-gradient(circle at 84% 12%, rgba(255, 145, 216, 0.18), transparent 26%),
+        radial-gradient(circle at 62% 92%, rgba(244, 210, 123, 0.12), transparent 34%),
+        linear-gradient(135deg, #07111f 0%, #0d1c2e 48%, #130b22 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), rgba(0,0,0,0.08));
+      z-index: -1;
+    }
+
+    .shell-glow {
+      position: fixed;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(26px);
+      opacity: 0.18;
+      background: conic-gradient(from 130deg, #74d9ff, #ffc5ef, #fff0a4, #93ffce, #a78bfa, #74d9ff);
+      animation: float 14s ease-in-out infinite;
+      z-index: -2;
+    }
+
+    .shell-glow.one { left: -190px; top: 120px; }
+    .shell-glow.two { right: -220px; bottom: 40px; animation-delay: -5s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-28px) rotate(18deg); }
+    }
+
+    .app {
+      width: min(1480px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 22px 0 56px;
+    }
+
+    header {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: rgba(7, 17, 31, 0.76);
+      backdrop-filter: blur(18px);
+      border-radius: 999px;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.26);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 220px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: conic-gradient(from 140deg, #69d9ff, #ffd8f4, #f7d875, #91f2c3, #b8a2ff, #69d9ff);
+      position: relative;
+      box-shadow: 0 0 30px rgba(106, 215, 255, 0.35);
+    }
+
+    .logo::after {
+      content: "螺";
+      position: absolute;
+      inset: 4px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #07111f;
+      background: rgba(255,255,255,0.78);
+      font-weight: 900;
+    }
+
+    .brand strong {
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav button, .pill-btn, .primary-btn, .ghost-btn {
+      border: 0;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      transition: 0.2s ease;
+    }
+
+    .nav button {
+      padding: 10px 13px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .header-badge {
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #08111e;
+      background: linear-gradient(135deg, #f4d27b, #ffdca3);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    main { padding-top: 22px; }
+
+    section {
+      display: none;
+      animation: show 0.36s ease both;
+    }
+
+    section.active { display: block; }
+
+    @keyframes show {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 22px;
+      min-height: 650px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel.pad { padding: 26px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: #091626;
+      background: linear-gradient(135deg, rgba(244,210,123,1), rgba(145,242,195,1));
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(40px, 5.6vw, 78px);
+      line-height: 1.04;
+      margin: 0 0 18px;
+      letter-spacing: -0.055em;
+    }
+
+    .gradient-text {
+      color: transparent;
+      background: linear-gradient(105deg, #ffffff, #6ad7ff 34%, #ff91d8 64%, #f4d27b);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .lead {
+      font-size: 19px;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 780px;
+      margin: 0 0 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 24px 0 30px;
+    }
+
+    .primary-btn,
+    .ghost-btn,
+    .pill-btn {
+      border-radius: 999px;
+      padding: 12px 17px;
+      font-weight: 800;
+    }
+
+    .primary-btn {
+      color: #07111f;
+      background: linear-gradient(135deg, #6ad7ff, #f4d27b);
+      box-shadow: 0 16px 34px rgba(106, 215, 255, 0.18);
+    }
+
+    .ghost-btn, .pill-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .primary-btn:hover, .ghost-btn:hover, .pill-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.17);
+      padding: 16px;
+      border-radius: 18px;
+    }
+
+    .metric b {
+      display: block;
+      font-size: 26px;
+      color: var(--gold);
+    }
+
+    .metric span { color: var(--muted); font-size: 13px; }
+
+    .hero-art {
+      position: relative;
+      min-height: 650px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .lacquer-stage {
+      width: min(530px, 100%);
+      aspect-ratio: 0.78;
+      border-radius: 42px;
+      position: relative;
+      background:
+        radial-gradient(circle at 48% 37%, rgba(255,255,255,0.12), transparent 18%),
+        radial-gradient(circle at 50% 52%, rgba(106,215,255,0.15), transparent 32%),
+        linear-gradient(145deg, #18080b, #05060b 58%, #210b19);
+      border: 1px solid rgba(244,210,123,0.34);
+      box-shadow: inset 0 0 70px rgba(255, 214, 117, 0.08), 0 40px 90px rgba(0,0,0,0.42);
+      overflow: hidden;
+    }
+
+    .lacquer-stage::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 32px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background:
+        linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent),
+        radial-gradient(circle at 30% 10%, rgba(255,255,255,0.12), transparent 18%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0.28));
+    }
+
+    .big-shell {
+      position: absolute;
+      border-radius: 999px 999px 999px 220px;
+      background: conic-gradient(from 80deg, #6ad7ff, #ffbdec, #fff0a4, #8cf1c7, #a892ff, #6ad7ff);
+      filter: drop-shadow(0 0 24px rgba(106,215,255,0.38));
+      transform-origin: center;
+      opacity: 0.9;
+      animation: shimmer 4.8s ease-in-out infinite;
+    }
+
+    .big-shell.s1 { width: 160px; height: 54px; left: 60px; top: 210px; transform: rotate(-34deg); }
+    .big-shell.s2 { width: 190px; height: 58px; right: 52px; top: 275px; transform: rotate(26deg); animation-delay: -1.5s; }
+    .big-shell.s3 { width: 122px; height: 40px; left: 170px; top: 340px; transform: rotate(8deg); animation-delay: -2.5s; }
+    .big-shell.s4 { width: 90px; height: 32px; left: 220px; top: 155px; transform: rotate(80deg); animation-delay: -3s; }
+
+    @keyframes shimmer {
+      0%, 100% { filter: hue-rotate(0deg) drop-shadow(0 0 18px rgba(106,215,255,0.32)); }
+      50% { filter: hue-rotate(28deg) drop-shadow(0 0 30px rgba(255,145,216,0.48)); }
+    }
+
+    .stage-caption {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 26px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(7, 17, 31, 0.74);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .stage-caption b { color: var(--gold); }
+    .stage-caption p { color: var(--muted); margin: 6px 0 0; line-height: 1.6; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 0.88fr 1.12fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .title-row h2 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: -0.03em;
+    }
+
+    .title-row p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .form-card, .info-card, .tool-card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.07);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 16px 0 8px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.17);
+      color: var(--text);
+      background: rgba(0,0,0,0.22);
+      border-radius: 14px;
+      padding: 13px 14px;
+      outline: none;
+      font: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: rgba(106, 215, 255, 0.65);
+      box-shadow: 0 0 0 4px rgba(106, 215, 255, 0.12);
+    }
+
+    select option { background: #07111f; color: #fff; }
+
+    textarea { min-height: 112px; resize: vertical; line-height: 1.65; }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 520px;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .avatar {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #07111f;
+      background: linear-gradient(135deg, #6ad7ff, #f4d27b);
+    }
+
+    .bubble {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 14px 16px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .bubble strong { color: var(--text); }
+
+    .quick-questions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .quick-questions button {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 9px 11px;
+      cursor: pointer;
+    }
+
+    .quick-questions button:hover { color: var(--text); background: rgba(255,255,255,0.12); }
+
+    .creator-layout {
+      display: grid;
+      grid-template-columns: 360px minmax(420px, 1fr) 330px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .workspace {
+      position: relative;
+      min-height: 700px;
+      padding: 18px;
+    }
+
+    .svg-frame {
+      position: relative;
+      width: 100%;
+      min-height: 650px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(244,210,123,0.22);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 48% 35%, rgba(255,255,255,0.08), transparent 16%),
+        linear-gradient(140deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      overflow: hidden;
+    }
+
+    #artSvg {
+      width: min(100%, 660px);
+      height: auto;
+      max-height: 640px;
+      display: block;
+      filter: drop-shadow(0 34px 40px rgba(0,0,0,0.42));
+      touch-action: none;
+    }
+
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      min-height: 68px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 18px;
+      background: rgba(0,0,0,0.18);
+      cursor: pointer;
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .chip::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      width: 44px;
+      height: 22px;
+      border-radius: 80% 70% 80% 30%;
+      background: conic-gradient(from 100deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c1));
+      box-shadow: 0 0 24px rgba(255,255,255,0.18);
+      transform: rotate(var(--r));
+    }
+
+    .chip.active {
+      border-color: rgba(244,210,123,0.75);
+      box-shadow: 0 0 0 4px rgba(244,210,123,0.12);
+      background: rgba(244,210,123,0.12);
+    }
+
+    .mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .mini-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
+      align-items: start;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.18);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .mini-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #07111f;
+      background: linear-gradient(135deg, #f4d27b, #6ad7ff);
+      font-weight: 900;
+    }
+
+    .mini-item b { display: block; margin-bottom: 4px; }
+    .mini-item span { color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+    .hint {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px dashed rgba(244,210,123,0.35);
+      color: var(--muted);
+      line-height: 1.65;
+      background: rgba(244,210,123,0.06);
+      font-size: 13px;
+    }
+
+    .story-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .poster {
+      min-height: 690px;
+      border-radius: 28px;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 60% 20%, rgba(106,215,255,0.18), transparent 20%),
+        linear-gradient(160deg, rgba(0,0,0,0.35), rgba(255,255,255,0.07));
+      border: 1px solid rgba(244,210,123,0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .poster-art {
+      height: 430px;
+      border-radius: 24px;
+      background: #05070d;
+      border: 1px solid rgba(255,255,255,0.12);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .poster svg { width: 100%; height: 100%; }
+
+    .poster h3 {
+      font-size: 28px;
+      margin: 0 0 10px;
+      color: var(--gold);
+    }
+
+    .poster p { color: var(--muted); line-height: 1.8; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tag {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .mockup {
+      min-height: 300px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.07);
+      position: relative;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .mockup h3 { margin: 0 0 8px; }
+    .mockup p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .product-phone,
+    .product-bookmark,
+    .product-box,
+    .product-fan {
+      position: absolute;
+      left: 50%;
+      top: 58%;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(244,210,123,0.28);
+      background: linear-gradient(145deg, #07070d, #1b0912);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.34);
+      overflow: hidden;
+    }
+
+    .product-phone { width: 112px; height: 210px; border-radius: 28px; }
+    .product-bookmark { width: 74px; height: 230px; border-radius: 24px 24px 34px 34px; }
+    .product-box { width: 190px; height: 122px; border-radius: 24px; transform: translate(-50%, -50%) perspective(600px) rotateX(12deg) rotateZ(-3deg); }
+    .product-fan {
+      width: 230px;
+      height: 140px;
+      border-radius: 230px 230px 36px 36px;
+      transform: translate(-50%, -44%);
+    }
+
+    .mini-art {
+      position: absolute;
+      inset: 12px;
+      border-radius: inherit;
+      opacity: 0.95;
+      background:
+        radial-gradient(circle at 35% 46%, rgba(255,255,255,0.26), transparent 6%),
+        conic-gradient(from 120deg at 54% 45%, rgba(106,215,255,0.85), rgba(255,145,216,0.9), rgba(244,210,123,0.9), rgba(145,242,195,0.86), rgba(106,215,255,0.85));
+      mask-image: radial-gradient(ellipse at center, rgba(0,0,0,1), rgba(0,0,0,0.18) 64%, transparent 76%);
+    }
+
+    .copy-box {
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.2);
+      border-radius: 18px;
+      padding: 16px;
+      color: var(--muted);
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    .submit-layout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 7px;
+      bottom: 7px;
+      width: 1px;
+      background: rgba(255,255,255,0.16);
+    }
+
+    .step {
+      position: relative;
+      margin: 0 0 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      border-radius: 18px;
+      padding: 14px 14px 14px 18px;
+    }
+
+    .step::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 22px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 6px rgba(244,210,123,0.12);
+    }
+
+    .step b { display: block; color: var(--text); margin-bottom: 5px; }
+    .step span { color: var(--muted); line-height: 1.6; font-size: 13px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%) translateY(20px);
+      border: 1px solid rgba(244,210,123,0.42);
+      background: rgba(7,17,31,0.88);
+      color: var(--text);
+      backdrop-filter: blur(16px);
+      padding: 12px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-note {
+      margin-top: 28px;
+      text-align: center;
+      color: rgba(238,247,255,0.58);
+      font-size: 13px;
+    }
+
+    .fragment {
+      cursor: grab;
+    }
+
+    .fragment:active { cursor: grabbing; }
+
+    .pattern-line {
+      stroke: rgba(244,210,123,0.42);
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 6 8;
+      opacity: 0.9;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1180px) {
+      header { border-radius: 28px; align-items: flex-start; }
+      .brand { min-width: auto; }
+      .header-badge { display: none; }
+      .hero, .grid-2, .story-layout, .submit-layout { grid-template-columns: 1fr; }
+      .creator-layout { grid-template-columns: 1fr; }
+      .workspace { min-height: auto; }
+      .svg-frame { min-height: 520px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .app { width: min(100% - 20px, 1480px); }
+      header { position: relative; top: 0; border-radius: 24px; flex-direction: column; }
+      .nav { justify-content: flex-start; }
+      .hero-art { min-height: 480px; }
+      .lacquer-stage { aspect-ratio: 0.88; }
+      .grid-3, .mockup-grid, .metrics { grid-template-columns: 1fr; }
+      .panel.pad { padding: 18px; }
+      h1 { font-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell-glow one"></div>
+  <div class="shell-glow two"></div>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <strong>螺光工坊</strong>
+          <span>AI 非遗螺钿互动创作平台</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="页面导航">
+        <button class="active" data-section="home">项目首页</button>
+        <button data-section="guide">AI 导览</button>
+        <button data-section="creator">创作工坊</button>
+        <button data-section="story">作品故事</button>
+        <button data-section="mockup">文创预览</button>
+        <button data-section="submit">参赛材料</button>
+      </nav>
+      <div class="header-badge">社会服务赛道 / 公益附加赛题</div>
+    </header>
+
+    <main>
+      <section id="home" class="active">
+        <div class="hero">
+          <div class="panel pad">
+            <div class="eyebrow">✨ 从“看非遗”到“做非遗”</div>
+            <h1><span class="gradient-text">螺光工坊</span><br />让每个人体验螺钿之美</h1>
+            <p class="lead">
+              这是一个面向青少年、非遗馆、文旅研学和文创设计的 AI 互动平台。用户可以学习螺钿知识、生成专属纹样、模拟镶嵌工艺，并把作品预览到书签、团扇、首饰盒等文创载体上。
+            </p>
+            <div class="cta-row">
+              <button class="primary-btn" data-jump="creator">立即进入创作工坊</button>
+              <button class="ghost-btn" data-jump="guide">先了解什么是螺钿</button>
+            </div>
+            <div class="grid-3">
+              <div class="info-card">
+                <h3>AI 知识导览</h3>
+                <p class="small-note">面向儿童、游客、老师三种讲解口吻，降低非遗理解门槛。</p>
+              </div>
+              <div class="info-card">
+                <h3>虚拟镶嵌手作</h3>
+                <p class="small-note">选底板、选贝片、生成纹样、点击/拖拽完成数字螺钿创作。</p>
+              </div>
+              <div class="info-card">
+                <h3>作品传播转化</h3>
+                <p class="small-note">自动生成作品故事、知识卡和文创应用效果，适合比赛展示。</p>
+              </div>
+            </div>
+            <div class="metrics">
+              <div class="metric"><b>5</b><span>核心体验模块</span></div>
+              <div class="metric"><b>0</b><span>外部依赖，单文件运行</span></div>
+              <div class="metric"><b>3</b><span>用户讲解模式</span></div>
+              <div class="metric"><b>4</b><span>文创应用预览</span></div>
+            </div>
+          </div>
+          <div class="panel hero-art">
+            <div class="lacquer-stage" aria-label="螺钿视觉装置">
+              <div class="big-shell s1"></div>
+              <div class="big-shell s2"></div>
+              <div class="big-shell s3"></div>
+              <div class="big-shell s4"></div>
+              <div class="stage-caption">
+                <b>螺钿 = 贝壳流光 + 漆艺底色 + 纹样寓意</b>
+                <p>在黑漆般的底板上，贝片随角度变幻出蓝、粉、金、绿的光泽，形成兼具东方审美与现代设计感的非遗视觉。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="guide">
+        <div class="grid-2">
+          <div class="panel pad">
+            <div class="title-row">
+              <div>
+                <h2>AI 非遗导览</h2>
+                <p>本 Demo 采用本地规则模拟 AI 回答，后续可在 Trae 中接入大模型 API。</p>
+              </div>
+            </div>
+            <div class="form-card">
+              <label for="audienceMode">选择讲解对象</label>
+              <select id="audienceMode">
+                <option value="child">10岁小学生</option>
+                <option value="tourist">非遗馆游客</option>
+                <option value="teacher">美育老师</option>
+              </select>
+              <label for="guideQuestion">请输入你想问的问题</label>
+              <textarea id="guideQuestion" placeholder="例如：什么是螺钿？贝壳为什么会发光？螺钿可以做成什么文创？"></textarea>
+              <div class="quick-questions">
+                <button data-q="什么是螺钿？">什么是螺钿？</button>
+                <button data-q="螺钿的制作流程是什么？">制作流程</button>
+                <button data-q="贝壳为什么会有彩色流光？">流光原理</button>
+                <button data-q="螺钿如何做成文创产品？">文创转化</button>
+              </div>
+              <div class="cta-row">
+                <button class="primary-btn" id="askBtn">生成讲解</button>
+                <button class="ghost-btn" id="clearChatBtn">清空对话</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel pad">
+            <div class="chat-box" id="chatBox">
+              <div class="message">
+                <div class="avatar">AI</div>
+                <div class="bubble">
+                  <strong>欢迎来到螺光工坊。</strong><br />你可以问我螺钿是什么、怎么制作、为什么会发光，也可以让我把螺钿知识改写成适合小学生、游客或老师使用的讲解词。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="creator">
+        <div class="creator-layout">
+          <div class="panel pad">
+            <div class="title-row">
+              <div>
+                <h2>纹样生成器</h2>
+                <p>输入主题，选择纹样和底板，生成螺钿风格线稿。</p>
+              </div>
+            </div>
+            <div class="form-card">
+              <label for="userTheme">作品关键词</label>
+              <input id="userTheme" value="月下荷花与锦鲤" placeholder="如：凤凰祥云、敦煌飞天、我的名字、送给妈妈的礼物" />
+              <label for="patternType">纹样类型</label>
+              <select id="patternType">
+                <option value="lotus">荷花锦鲤</option>
+                <option value="phoenix">凤凰祥云</option>
+                <option value="mountain">月下山河</option>
+                <option value="free">自由流光</option>
+              </select>
+              <label for="baseShape">载体底板</label>
+              <select id="baseShape">
+                <option value="plate">圆形漆盘</option>
+                <option value="fan">团扇</option>
+                <option value="box">首饰盒面</option>
+                <option value="bookmark">书签</option>
+              </select>
+              <div class="cta-row">
+                <button class="primary-btn" id="generatePatternBtn">生成纹样</button>
+                <button class="ghost-btn" id="randomBtn">随机灵感</button>
+              </div>
+              <div class="hint">操作提示：选择右侧贝片后，点击画布即可镶嵌；按住已放置的贝片可以拖动位置。</div>
+            </div>
+          </div>
+
+          <div class="panel workspace">
+            <div class="svg-frame">
+              <svg id="artSvg" viewBox="0 0 760 760" role="img" aria-label="螺钿创作画布">
+                <defs id="svgDefs">
+                  <radialGradient id="lacquerBg" cx="45%" cy="36%" r="68%">
+                    <stop offset="0%" stop-color="#2b111a"/>
+                    <stop offset="55%" stop-color="#06070d"/>
+                    <stop offset="100%" stop-color="#170714"/>
+                  </radialGradient>
+                  <linearGradient id="goldLine" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0" stop-color="#f4d27b" stop-opacity=".28"/>
+                    <stop offset="1" stop-color="#ffffff" stop-opacity=".08"/>
+                  </linearGradient>
+                  <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g id="baseLayer"></g>
+                <g id="patternLayer"></g>
+                <g id="fragmentLayer"></g>
+                <g id="labelLayer"></g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="panel pad">
+            <div class="title-row">
+              <div>
+                <h2>贝片材料库</h2>
+                <p>选择一种贝片光泽，再点击画布放置。</p>
+              </div>
+            </div>
+            <div class="chip-grid" id="chipGrid"></div>
+            <div class="cta-row">
+              <button class="primary-btn" id="autoInlayBtn">AI 自动镶嵌</button>
+              <button class="ghost-btn" id="undoBtn">撤销一片</button>
+              <button class="ghost-btn" id="clearFragmentsBtn">清空贝片</button>
+            </div>
+            <div class="mini-list">
+              <div class="mini-item"><div class="mini-icon">1</div><div><b>选题</b><span>确定纹样主题：自然、祝福、地域文化或个人故事。</span></div></div>
+              <div class="mini-item"><div class="mini-icon">2</div><div><b>拆解</b><span>将图案分解为底色、线稿、贝片区域、镶嵌顺序。</span></div></div>
+              <div class="mini-item"><div class="mini-icon">3</div><div><b>镶嵌</b><span>用虚拟贝片填充图案，模拟流光质感。</span></div></div>
+              <div class="mini-item"><div class="mini-icon">4</div><div><b>传播</b><span>生成作品故事和文创预览，形成可分享成果。</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="story">
+        <div class="story-layout">
+          <div class="panel pad">
+            <div class="title-row">
+              <div>
+                <h2>作品故事生成</h2>
+                <p>根据你的主题与纹样自动生成作品名、寓意说明和非遗知识卡。</p>
+              </div>
+            </div>
+            <div class="form-card">
+              <label for="storyName">创作者昵称</label>
+              <input id="storyName" value="小小非遗设计师" />
+              <label for="storyIntent">想表达的寓意</label>
+              <textarea id="storyIntent">希望用螺钿的流光表现传统文化在今天继续闪耀，也希望这件作品可以送给家人，表达平安、成长与祝福。</textarea>
+              <div class="cta-row">
+                <button class="primary-btn" id="makeStoryBtn">生成作品海报</button>
+                <button class="ghost-btn" id="copyStoryBtn">复制文案</button>
+                <button class="ghost-btn" id="downloadSvgBtn">下载 SVG 作品</button>
+              </div>
+            </div>
+            <div class="copy-box" id="storyText"></div>
+          </div>
+          <div class="panel pad">
+            <div class="poster" id="poster">
+              <div class="poster-art" id="posterArt"></div>
+              <h3 id="posterTitle">《月下螺光》</h3>
+              <p id="posterDesc">以黑漆为夜色，以贝片为月光。用户通过虚拟镶嵌完成一件兼具东方审美与现代交互体验的数字螺钿作品。</p>
+              <div class="tag-row">
+                <span class="tag">非遗螺钿</span>
+                <span class="tag">AI 生成纹样</span>
+                <span class="tag">青少年美育</span>
+                <span class="tag">文创转化</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mockup">
+        <div class="panel pad">
+          <div class="title-row">
+            <div>
+              <h2>文创应用预览</h2>
+              <p>将用户生成的螺钿纹样预览到多种文创产品，展示“非遗活化”的后续价值。</p>
+            </div>
+            <button class="primary-btn" data-jump="creator">返回继续创作</button>
+          </div>
+          <div class="mockup-grid">
+            <div class="mockup"><h3>手机壳</h3><p>年轻用户日常传播载体</p><div class="product-phone"><div class="mini-art"></div></div></div>
+            <div class="mockup"><h3>非遗书签</h3><p>适合研学课程纪念品</p><div class="product-bookmark"><div class="mini-art"></div></div></div>
+            <div class="mockup"><h3>首饰盒</h3><p>还原螺钿与漆器结合场景</p><div class="product-box"><div class="mini-art"></div></div></div>
+            <div class="mockup"><h3>团扇</h3><p>适合文旅展陈和打卡拍照</p><div class="product-fan"><div class="mini-art"></div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="submit">
+        <div class="submit-layout">
+          <div class="panel pad">
+            <div class="title-row">
+              <div>
+                <h2>报名帖内容</h2>
+                <p>可直接复制到 Trae 创意大赛报名/初赛帖中。</p>
+              </div>
+            </div>
+            <div class="copy-box" id="submitText"></div>
+            <div class="cta-row">
+              <button class="primary-btn" id="copySubmitBtn">复制报名文案</button>
+            </div>
+          </div>
+          <div class="panel pad">
+            <div class="title-row">
+              <div>
+                <h2>Demo 开发路线</h2>
+                <p>用于向评委说明项目不是静态页面，而是可继续扩展的平台型作品。</p>
+              </div>
+            </div>
+            <div class="timeline">
+              <div class="step"><b>第一阶段：可运行交互 Demo</b><span>完成首页、AI 导览、纹样生成、虚拟镶嵌、作品故事和文创预览。</span></div>
+              <div class="step"><b>第二阶段：接入真实大模型</b><span>接入图文生成、知识库问答、作品解读和儿童友好讲解能力。</span></div>
+              <div class="step"><b>第三阶段：课程化与研学化</b><span>把螺钿历史、材料、工艺流程拆成闯关任务，形成青少年美育课程。</span></div>
+              <div class="step"><b>第四阶段：文旅/非遗馆部署</b><span>支持大屏互动、扫码带走作品、馆内展陈导览和文创商品转化。</span></div>
+            </div>
+            <div class="hint">Trae 提示词建议：请基于当前 HTML Demo 继续开发，接入 AI 对话接口、图片生成接口、用户作品库、分享海报导出和后台素材管理功能。</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="footer-note">螺光工坊 Demo ｜ 单文件 HTML/CSS/JS，可直接本地打开运行。</div>
+  </div>
+  <div class="toast" id="toast">已完成</div>
+
+  <script>
+    const state = {
+      section: 'home',
+      selectedChip: 0,
+      fragments: [],
+      theme: '月下荷花与锦鲤',
+      patternType: 'lotus',
+      baseShape: 'plate',
+      drag: null,
+      lastStory: ''
+    };
+
+    const chips = [
+      { name: '月白贝', colors: ['#e9fbff', '#8be3ff', '#ffd8f4', '#fff3a8'], rotate: '-18deg' },
+      { name: '虹彩贝', colors: ['#6ad7ff', '#ff91d8', '#f4d27b', '#91f2c3'], rotate: '18deg' },
+      { name: '青金贝', colors: ['#b9f7ff', '#2ea8ff', '#9a7cff', '#eaf8ff'], rotate: '32deg' },
+      { name: '桃粉贝', colors: ['#fff4fa', '#ff91d8', '#ffd2a8', '#96f0ff'], rotate: '-32deg' },
+      { name: '金砂贝', colors: ['#fff8c7', '#f4d27b', '#ffffff', '#ffb36b'], rotate: '8deg' },
+      { name: '孔雀贝', colors: ['#92ffd2', '#6ad7ff', '#536dff', '#f8ffbd'], rotate: '-8deg' },
+      { name: '紫霞贝', colors: ['#f0e6ff', '#c3a7ff', '#ff91d8', '#8ee9ff'], rotate: '42deg' },
+      { name: '海雾贝', colors: ['#ffffff', '#b8f1ff', '#b7ffd5', '#e8e5ff'], rotate: '-42deg' },
+      { name: '晨曦贝', colors: ['#fff0a4', '#ffb9e9', '#ffffff', '#83e6ff'], rotate: '0deg' }
+    ];
+
+    const inspirations = [
+      ['月下荷花与锦鲤', 'lotus', 'plate'],
+      ['凤凰从祥云中飞起', 'phoenix', 'fan'],
+      ['北京中轴线与山河月色', 'mountain', 'box'],
+      ['写给妈妈的螺光书签', 'free', 'bookmark'],
+      ['敦煌飞天的彩色飘带', 'phoenix', 'fan'],
+      ['小学生心中的海底星河', 'free', 'plate']
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const svgNS = 'http://www.w3.org/2000/svg';
+
+    function showToast(text) {
+      const toast = $('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function switchSection(id) {
+      document.querySelectorAll('section').forEach(s => s.classList.toggle('active', s.id === id));
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.section === id));
+      state.section = id;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (id === 'story') refreshPoster();
+      if (id === 'submit') fillSubmitText();
+    }
+
+    function initNav() {
+      document.querySelectorAll('.nav button').forEach(btn => {
+        btn.addEventListener('click', () => switchSection(btn.dataset.section));
+      });
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => switchSection(btn.dataset.jump));
+      });
+    }
+
+    function initChips() {
+      const grid = $('chipGrid');
+      grid.innerHTML = '';
+      chips.forEach((chip, idx) => {
+        const el = document.createElement('button');
+        el.className = 'chip' + (idx === state.selectedChip ? ' active' : '');
+        el.style.setProperty('--c1', chip.colors[0]);
+        el.style.setProperty('--c2', chip.colors[1]);
+        el.style.setProperty('--c3', chip.colors[2]);
+        el.style.setProperty('--c4', chip.colors[3]);
+        el.style.setProperty('--r', chip.rotate);
+        el.innerHTML = `<span>${chip.name}</span>`;
+        el.addEventListener('click', () => {
+          state.selectedChip = idx;
+          initChips();
+        });
+        grid.appendChild(el);
+      });
+    }
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    }
+
+    function clearLayer(id) { $(id).innerHTML = ''; }
+
+    function drawBase() {
+      const layer = $('baseLayer');
+      layer.innerHTML = '';
+      const shape = state.baseShape;
+
+      if (shape === 'plate') {
+        layer.appendChild(svgEl('circle', { cx: 380, cy: 380, r: 330, fill: 'url(#lacquerBg)', stroke: 'rgba(244,210,123,.48)', 'stroke-width': 4 }));
+        layer.appendChild(svgEl('circle', { cx: 380, cy: 380, r: 292, fill: 'none', stroke: 'url(#goldLine)', 'stroke-width': 2 }));
+        layer.appendChild(svgEl('circle', { cx: 380, cy: 380, r: 245, fill: 'none', stroke: 'rgba(255,255,255,.08)', 'stroke-width': 1 }));
+      } else if (shape === 'fan') {
+        layer.appendChild(svgEl('path', { d: 'M145 575 Q380 110 615 575 Q380 655 145 575Z', fill: 'url(#lacquerBg)', stroke: 'rgba(244,210,123,.48)', 'stroke-width': 4 }));
+        for (let i = 0; i < 11; i++) {
+          const x = 170 + i * 42;
+          layer.appendChild(svgEl('path', { d: `M380 628 Q${x} 360 ${380 + (x-380)*0.62} 145`, stroke: 'rgba(244,210,123,.13)', 'stroke-width': 1.2, fill: 'none' }));
+        }
+      } else if (shape === 'box') {
+        layer.appendChild(svgEl('rect', { x: 115, y: 190, width: 530, height: 380, rx: 48, fill: 'url(#lacquerBg)', stroke: 'rgba(244,210,123,.48)', 'stroke-width': 4 }));
+        layer.appendChild(svgEl('rect', { x: 150, y: 225, width: 460, height: 310, rx: 36, fill: 'none', stroke: 'url(#goldLine)', 'stroke-width': 2 }));
+      } else {
+        layer.appendChild(svgEl('path', { d: 'M285 80 H475 Q500 80 500 105 V640 L380 704 L260 640 V105 Q260 80 285 80Z', fill: 'url(#lacquerBg)', stroke: 'rgba(244,210,123,.48)', 'stroke-width': 4 }));
+        layer.appendChild(svgEl('circle', { cx: 380, cy: 122, r: 18, fill: 'none', stroke: 'rgba(244,210,123,.45)', 'stroke-width': 3 }));
+      }
+
+      const shine = svgEl('path', { d: 'M178 180 C258 98 420 80 560 150', stroke: 'rgba(255,255,255,.10)', 'stroke-width': 18, fill: 'none', 'stroke-linecap': 'round' });
+      layer.appendChild(shine);
+    }
+
+    function drawPattern() {
+      clearLayer('patternLayer');
+      clearLayer('labelLayer');
+      const layer = $('patternLayer');
+      const label = $('labelLayer');
+      const type = state.patternType;
+      const theme = state.theme || '我的螺钿作品';
+
+      if (type === 'lotus') {
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M166 492 C245 420 316 425 382 494 C445 555 532 554 606 488' }));
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M195 540 C306 498 444 501 566 538' }));
+        for (let i = 0; i < 8; i++) {
+          const angle = (Math.PI * 2 / 8) * i - Math.PI / 2;
+          const x = 380 + Math.cos(angle) * 52;
+          const y = 340 + Math.sin(angle) * 28;
+          layer.appendChild(svgEl('ellipse', { cx: x, cy: y, rx: 34, ry: 78, transform: `rotate(${i*45} ${x} ${y})`, fill: 'none', stroke: 'rgba(244,210,123,.46)', 'stroke-width': 2 }));
+        }
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M455 466 C492 410 560 412 590 452 C548 444 514 461 492 498 C486 482 472 472 455 466Z' }));
+        layer.appendChild(svgEl('circle', { cx: 570, cy: 446, r: 5, fill: 'rgba(244,210,123,.7)' }));
+      } else if (type === 'phoenix') {
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M225 488 C322 332 442 260 570 218 C523 286 488 355 472 438' }));
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M290 472 C360 542 460 572 575 546' }));
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M310 500 C372 635 505 660 625 610' }));
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M405 335 C374 302 333 294 284 312 C338 342 376 356 405 335Z' }));
+        for (let i = 0; i < 5; i++) {
+          layer.appendChild(svgEl('path', { class: 'pattern-line', d: `M170 ${260+i*52} C235 ${220+i*42} 298 ${225+i*22} 345 ${270+i*38}` }));
+        }
+      } else if (type === 'mountain') {
+        layer.appendChild(svgEl('circle', { cx: 520, cy: 220, r: 54, fill: 'none', stroke: 'rgba(244,210,123,.5)', 'stroke-width': 2.2 }));
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M140 520 L245 365 L340 508 L425 332 L602 520 Z' }));
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M168 570 C270 530 355 536 430 572 C504 605 580 604 650 558' }));
+        layer.appendChild(svgEl('path', { class: 'pattern-line', d: 'M180 610 C280 582 468 588 590 625' }));
+        for (let i = 0; i < 22; i++) {
+          const x = 142 + i * 22;
+          const y = 178 + ((i * 17) % 95);
+          layer.appendChild(svgEl('circle', { cx: x, cy: y, r: 2.2, fill: 'rgba(255,255,255,.45)' }));
+        }
+      } else {
+        for (let i = 0; i < 9; i++) {
+          const y = 170 + i * 45;
+          const offset = i % 2 ? 50 : 0;
+          layer.appendChild(svgEl('path', { class: 'pattern-line', d: `M150 ${y} C260 ${y-60+offset} 405 ${y+70-offset} 610 ${y-20}` }));
+        }
+        layer.appendChild(svgEl('circle', { cx: 380, cy: 382, r: 116, fill: 'none', stroke: 'rgba(244,210,123,.42)', 'stroke-width': 2, 'stroke-dasharray': '4 10' }));
+      }
+
+      const text = svgEl('text', { x: 380, y: 705, 'text-anchor': 'middle', fill: 'rgba(244,210,123,.8)', 'font-size': 24, 'font-weight': 800, 'letter-spacing': 3 });
+      text.textContent = theme.slice(0, 18);
+      label.appendChild(text);
+    }
+
+    function makeGradient(id, chip) {
+      const defs = $('svgDefs');
+      const old = document.getElementById(id);
+      if (old) old.remove();
+      const grad = svgEl('linearGradient', { id, x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+      chip.colors.forEach((c, i) => {
+        grad.appendChild(svgEl('stop', { offset: `${i * 33}%`, 'stop-color': c }));
+      });
+      defs.appendChild(grad);
+    }
+
+    function fragmentPath(size) {
+      const w = size;
+      const h = size * (0.38 + Math.random() * 0.28);
+      return `M${-w/2} 0 C${-w*0.34} ${-h*0.58} ${w*0.16} ${-h*0.72} ${w/2} ${-h*0.1} C${w*0.34} ${h*0.48} ${-w*0.18} ${h*0.62} ${-w/2} 0Z`;
+    }
+
+    function addFragment(x, y, chipIndex = state.selectedChip, size = 58, angle = Math.random() * 360) {
+      const chip = chips[chipIndex];
+      const id = `shellGrad_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
+      makeGradient(id, chip);
+      const fragId = `frag_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
+      const g = svgEl('g', { class: 'fragment', id: fragId, transform: `translate(${x} ${y}) rotate(${angle})`, 'data-x': x, 'data-y': y, 'data-r': angle });
+      const path = svgEl('path', { d: fragmentPath(size), fill: `url(#${id})`, stroke: 'rgba(255,255,255,.72)', 'stroke-width': 1.1, filter: 'url(#softGlow)' });
+      const vein = svgEl('path', { d: `M${-size*0.32} 0 C${-size*0.1} ${-size*0.08} ${size*0.2} ${size*0.08} ${size*0.36} ${-size*0.04}`, stroke: 'rgba(255,255,255,.45)', 'stroke-width': 1, fill: 'none' });
+      g.appendChild(path);
+      g.appendChild(vein);
+      $('fragmentLayer').appendChild(g);
+      state.fragments.push({ id: fragId, x, y, chipIndex, size, angle });
+      bindFragmentDrag(g);
+      return g;
+    }
+
+    function autoInlay(count = 26) {
+      const type = state.patternType;
+      const points = [];
+      if (type === 'lotus') {
+        for (let i = 0; i < 10; i++) points.push([380 + Math.cos(i/10*Math.PI*2) * (34 + i%2*38), 340 + Math.sin(i/10*Math.PI*2) * (26 + i%2*28)]);
+        for (let i = 0; i < 10; i++) points.push([185 + i*44, 498 + Math.sin(i)*34]);
+        points.push([520, 458], [558, 442], [487, 488], [420, 496], [335, 500], [270, 480]);
+      } else if (type === 'phoenix') {
+        for (let i = 0; i < 12; i++) points.push([230 + i*30, 486 - Math.sin(i/11*Math.PI)*188]);
+        for (let i = 0; i < 10; i++) points.push([310 + i*32, 490 + Math.sin(i)*54 + i*6]);
+        points.push([285, 310], [335, 328], [402, 338], [520, 238]);
+      } else if (type === 'mountain') {
+        for (let i = 0; i < 11; i++) points.push([165 + i*44, 520 - Math.abs(Math.sin(i/10*Math.PI*2))*130]);
+        for (let i = 0; i < 10; i++) points.push([165 + i*48, 575 + Math.sin(i)*22]);
+        points.push([520, 220], [500, 198], [540, 244], [380, 170]);
+      } else {
+        for (let i = 0; i < count; i++) {
+          const t = i / count * Math.PI * 2;
+          points.push([380 + Math.cos(t) * (80 + Math.sin(i)*110), 380 + Math.sin(t) * (80 + Math.cos(i*1.7)*110)]);
+        }
+      }
+      points.slice(0, count).forEach((p, i) => {
+        const jitterX = (Math.random() - 0.5) * 24;
+        const jitterY = (Math.random() - 0.5) * 24;
+        addFragment(p[0] + jitterX, p[1] + jitterY, i % chips.length, 44 + Math.random()*28, Math.random()*360);
+      });
+      showToast('AI 已完成自动镶嵌，可继续拖动调整');
+    }
+
+    function getSvgPoint(evt) {
+      const svg = $('artSvg');
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function bindCanvasClick() {
+      $('artSvg').addEventListener('click', (evt) => {
+        if (state.drag || evt.target.closest('.fragment')) return;
+        const p = getSvgPoint(evt);
+        addFragment(p.x, p.y, state.selectedChip, 48 + Math.random()*18, Math.random()*360);
+      });
+    }
+
+    function bindFragmentDrag(g) {
+      g.addEventListener('pointerdown', (evt) => {
+        evt.stopPropagation();
+        const p = getSvgPoint(evt);
+        state.drag = {
+          id: g.id,
+          startX: p.x,
+          startY: p.y,
+          ox: Number(g.dataset.x),
+          oy: Number(g.dataset.y),
+          r: Number(g.dataset.r)
+        };
+        g.setPointerCapture(evt.pointerId);
+      });
+      g.addEventListener('pointermove', (evt) => {
+        if (!state.drag || state.drag.id !== g.id) return;
+        const p = getSvgPoint(evt);
+        const nx = state.drag.ox + p.x - state.drag.startX;
+        const ny = state.drag.oy + p.y - state.drag.startY;
+        g.dataset.x = nx;
+        g.dataset.y = ny;
+        g.setAttribute('transform', `translate(${nx} ${ny}) rotate(${state.drag.r})`);
+        const item = state.fragments.find(f => f.id === g.id);
+        if (item) { item.x = nx; item.y = ny; }
+      });
+      g.addEventListener('pointerup', () => { state.drag = null; });
+      g.addEventListener('pointercancel', () => { state.drag = null; });
+    }
+
+    function rebuildArt() {
+      state.theme = $('userTheme').value.trim() || '我的螺钿作品';
+      state.patternType = $('patternType').value;
+      state.baseShape = $('baseShape').value;
+      drawBase();
+      drawPattern();
+    }
+
+    function clearFragments() {
+      clearLayer('fragmentLayer');
+      state.fragments = [];
+    }
+
+    function initCreatorEvents() {
+      $('generatePatternBtn').addEventListener('click', () => {
+        rebuildArt();
+        clearFragments();
+        showToast('纹样已生成，开始镶嵌吧');
+      });
+      $('randomBtn').addEventListener('click', () => {
+        const item = inspirations[Math.floor(Math.random() * inspirations.length)];
+        $('userTheme').value = item[0];
+        $('patternType').value = item[1];
+        $('baseShape').value = item[2];
+        rebuildArt();
+        clearFragments();
+        showToast('已生成随机灵感');
+      });
+      $('autoInlayBtn').addEventListener('click', () => autoInlay(30));
+      $('undoBtn').addEventListener('click', () => {
+        const last = state.fragments.pop();
+        if (last) {
+          const el = document.getElementById(last.id);
+          if (el) el.remove();
+          showToast('已撤销一片贝片');
+        }
+      });
+      $('clearFragmentsBtn').addEventListener('click', () => {
+        clearFragments();
+        showToast('已清空贝片');
+      });
+    }
+
+    function explain(question, mode) {
+      const q = question || '什么是螺钿？';
+      const prefix = {
+        child: '用适合 10 岁小学生的话来说，',
+        tourist: '作为非遗馆导览，',
+        teacher: '从美育课程设计角度，'
+      }[mode];
+      let body = '';
+      if (/流程|制作|怎么做|工艺/.test(q)) {
+        body = '螺钿创作可以拆成六步：先设计纹样，再选择贝壳材料；随后把贝片切割成需要的形状，按照线稿进行拼贴镶嵌；之后上漆固定，最后通过打磨和抛光让贝片与底面齐平，呈现出像月光、水波一样的流光。';
+      } else if (/发光|彩色|流光|贝壳/.test(q)) {
+        body = '贝壳内层有珍珠质，微小结构会让光发生反射和干涉，所以从不同角度看，会出现蓝、绿、粉、金等变化。螺钿正是利用这种自然光泽，把材料本身变成图案的颜色。';
+      } else if (/文创|产品|转化|商业/.test(q)) {
+        body = '螺钿的图案很适合转化为书签、团扇、手机壳、首饰盒、冰箱贴和数字藏品。AI 平台可以帮助用户先完成数字设计，再把设计应用到文创载体上，形成“体验—作品—传播—转化”的闭环。';
+      } else if (/历史|来源|非遗/.test(q)) {
+        body = '螺钿是中国传统漆艺中的重要装饰工艺，常见于漆盒、屏风、家具和器物表面。它把贝壳切成薄片后镶嵌在底面上，形成细腻、华丽、会随光线变化的装饰效果。';
+      } else {
+        body = '螺钿是一种把贝壳、螺片等天然材料镶嵌到漆器或其他器物表面的传统工艺。它的特别之处在于材料本身会反光、变色，因此很适合做成可互动、可创作、可分享的数字非遗体验。';
+      }
+      const extra = {
+        child: '你可以把它想象成“用会发光的小贝壳拼贴画”。在这个 Demo 里，你可以像玩拼图一样完成自己的螺钿作品。',
+        tourist: '参观时不要只看图案，还可以观察贝片的方向、底色和光泽变化，这些共同决定了作品的高级感。',
+        teacher: '课程可设计为“认知材料—理解工艺—生成纹样—虚拟镶嵌—讲述作品”的项目式学习。'
+      }[mode];
+      return `${prefix}${body}\n\n${extra}`;
+    }
+
+    function appendMessage(role, text) {
+      const box = $('chatBox');
+      const msg = document.createElement('div');
+      msg.className = 'message';
+      msg.innerHTML = `<div class="avatar">${role}</div><div class="bubble">${text.replace(/\n/g, '<br>')}</div>`;
+      box.appendChild(msg);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function initGuide() {
+      document.querySelectorAll('.quick-questions button').forEach(btn => {
+        btn.addEventListener('click', () => $('guideQuestion').value = btn.dataset.q);
+      });
+      $('askBtn').addEventListener('click', () => {
+        const q = $('guideQuestion').value.trim() || '什么是螺钿？';
+        appendMessage('你', q);
+        setTimeout(() => appendMessage('AI', explain(q, $('audienceMode').value)), 180);
+      });
+      $('clearChatBtn').addEventListener('click', () => {
+        $('chatBox').innerHTML = '<div class="message"><div class="avatar">AI</div><div class="bubble"><strong>对话已清空。</strong><br>继续输入问题，我会重新讲解螺钿知识。</div></div>';
+      });
+    }
+
+    function serializeArtwork() {
+      const svg = $('artSvg').cloneNode(true);
+      svg.setAttribute('xmlns', svgNS);
+      svg.setAttribute('width', '900');
+      svg.setAttribute('height', '900');
+      return new XMLSerializer().serializeToString(svg);
+    }
+
+    function refreshPoster() {
+      const posterArt = $('posterArt');
+      posterArt.innerHTML = serializeArtwork();
+      const theme = state.theme || $('userTheme').value || '月下螺光';
+      const typeName = $('patternType')?.selectedOptions?.[0]?.textContent || '螺钿纹样';
+      const creator = $('storyName')?.value || '小小非遗设计师';
+      const intent = $('storyIntent')?.value || '希望传统文化继续闪耀。';
+      const title = `《${theme.replace(/[，。,.]/g, '').slice(0, 8)}》`;
+      const desc = `${creator}以“${typeName}”为视觉灵感，在黑漆底色上镶嵌虹彩贝片。作品把${intent.replace(/\n/g, '')} 转化为可观看、可互动、可分享的数字螺钿体验。`;
+      $('posterTitle').textContent = title;
+      $('posterDesc').textContent = desc;
+      state.lastStory = `作品名称：${title}\n创作者：${creator}\n主题关键词：${theme}\n纹样类型：${typeName}\n作品说明：${desc}\n\n非遗知识卡：螺钿是以贝壳、螺片等天然材料进行镶嵌装饰的传统工艺。数字化创作可以降低体验门槛，让青少年先理解材料与工艺，再用 AI 和交互方式完成自己的非遗作品。`;
+      $('storyText').textContent = state.lastStory;
+    }
+
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.remove();
+      return ok;
+    }
+
+    function download(filename, text, type='text/plain') {
+      const blob = new Blob([text], { type });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 200);
+    }
+
+    function initStory() {
+      $('makeStoryBtn').addEventListener('click', () => {
+        refreshPoster();
+        showToast('作品海报已生成');
+      });
+      $('copyStoryBtn').addEventListener('click', async () => {
+        refreshPoster();
+        const ok = await copyText(state.lastStory);
+        showToast(ok ? '作品文案已复制' : '复制失败，可手动选中文案复制');
+      });
+      $('downloadSvgBtn').addEventListener('click', () => {
+        download('螺光工坊-数字螺钿作品.svg', serializeArtwork(), 'image/svg+xml;charset=utf-8');
+      });
+    }
+
+    function fillSubmitText() {
+      const text = `【创意名称】\n螺光工坊：AI 非遗螺钿互动创作平台\n\n【选择赛道】\n社会服务赛道，可叠加社会公益附加赛题。\n\n【一句话介绍】\n螺光工坊用 AI 把非遗螺钿从“只能观看的传统工艺”变成“人人可学习、可创作、可分享、可转化”的数字互动体验。\n\n【想解决的问题】\n传统非遗传播常停留在图文科普和线下展示，青少年很难理解制作流程，也缺少亲手体验的机会。螺钿虽然视觉美感强，但真实材料和工艺门槛较高，难以大规模进入学校美育、文旅研学和线上传播场景。\n\n【核心功能】\n1. AI 非遗导览：按儿童、游客、老师三种口吻讲解螺钿知识。\n2. 螺钿纹样生成：根据关键词生成荷花锦鲤、凤凰祥云、月下山河等风格线稿。\n3. 虚拟镶嵌工坊：选择贝片光泽，点击/拖拽完成数字螺钿创作。\n4. 作品故事生成：自动生成作品名称、寓意说明和非遗知识卡。\n5. 文创应用预览：把作品预览到书签、团扇、手机壳、首饰盒等产品上。\n\n【目标用户】\n青少年学生、非遗馆/博物馆观众、文旅研学用户、手作爱好者、文创设计者和美育课程教师。\n\n【创新价值】\n项目不是简单做非遗介绍网页，而是把“知识讲解、纹样生成、虚拟手作、故事表达、文创转化”串成完整闭环，让传统工艺通过 AI 和交互体验重新被年轻人理解和传播。\n\n【初赛 Demo 说明】\n当前版本为单文件 HTML/CSS/JS 可运行 Demo，已完成首页、AI 导览模拟、纹样生成、虚拟镶嵌、作品故事和文创预览。后续可接入大模型 API、图像生成 API、作品库、海报导出和非遗课程后台。`;
+      $('submitText').textContent = text;
+    }
+
+    function initSubmit() {
+      $('copySubmitBtn').addEventListener('click', async () => {
+        fillSubmitText();
+        const ok = await copyText($('submitText').textContent);
+        showToast(ok ? '报名文案已复制' : '复制失败，可手动选中文案复制');
+      });
+    }
+
+    function init() {
+      initNav();
+      initChips();
+      bindCanvasClick();
+      initCreatorEvents();
+      initGuide();
+      initStory();
+      initSubmit();
+      rebuildArt();
+      autoInlay(18);
+      refreshPoster();
+      fillSubmitText();
+    }
+
+    init();
+  </script>
+</body>
+</html>
