@@ -1,0 +1,9 @@
+{
+  "$schema": "https://railpack.io/schema/railpack.schema.json",
+  "install": {
+    "command": "npm ci --include=dev"
+  },
+  "build": {
+    "command": "npm run build"
+  }
+}
