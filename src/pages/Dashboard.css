@@ -1,0 +1,352 @@
+/* ============ KPI 指标卡 ============ */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--gradient-main);
+}
+
+.kpi-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(77, 208, 225, 0.15) 0%, rgba(0, 184, 169, 0.15) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.kpi-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 6px;
+}
+
+.kpi-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--deep);
+  line-height: 1;
+}
+
+.kpi-unit {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-light);
+  margin-left: 4px;
+}
+
+.kpi-trend {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.kpi-trend.up {
+  color: var(--primary);
+}
+
+/* ============ 面板行 ============ */
+.dash-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.dash-row:last-child {
+  margin-bottom: 0;
+}
+
+.dash-panel {
+  padding: 24px;
+}
+
+.dash-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.dash-panel-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--deep);
+}
+
+.dash-panel-tag {
+  font-size: 11px;
+  padding: 4px 10px;
+  background: rgba(0, 184, 169, 0.1);
+  color: var(--primary-dark);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.dash-panel-tag.risk {
+  background: rgba(255, 152, 0, 0.12);
+  color: #f57c00;
+}
+
+/* ============ 趋势图 ============ */
+.trend-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  height: 220px;
+  padding: 10px 0;
+}
+
+.trend-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.trend-bar {
+  width: 100%;
+  max-width: 40px;
+  background: var(--gradient-main);
+  border-radius: 8px 8px 0 0;
+  position: relative;
+  transition: all 0.3s ease;
+  min-height: 8px;
+}
+
+.trend-bar:hover {
+  filter: brightness(1.1);
+  transform: scaleY(1.03);
+  transform-origin: bottom;
+}
+
+.trend-value {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.trend-day {
+  font-size: 11px;
+  color: var(--text-light);
+}
+
+/* ============ 覆盖分布 ============ */
+.coverage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.coverage-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.coverage-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--deep);
+}
+
+.coverage-value {
+  font-size: 13px;
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.coverage-bar {
+  height: 8px;
+  background: rgba(0, 184, 169, 0.12);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.coverage-bar-inner {
+  height: 100%;
+  background: var(--gradient-main);
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+/* ============ 风险提醒 ============ */
+.risk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.risk-item {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f7fdfc;
+  border-left: 3px solid var(--text-light);
+}
+
+.risk-item.high {
+  border-left-color: #f44336;
+  background: rgba(244, 67, 54, 0.05);
+}
+
+.risk-item.mid {
+  border-left-color: #ff9800;
+  background: rgba(255, 152, 0, 0.05);
+}
+
+.risk-item.low {
+  border-left-color: var(--primary);
+  background: rgba(0, 184, 169, 0.05);
+}
+
+.risk-level-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-light);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.risk-item.high .risk-level-dot { background: #f44336; }
+.risk-item.mid .risk-level-dot { background: #ff9800; }
+.risk-item.low .risk-level-dot { background: var(--primary); }
+
+.risk-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--deep);
+  margin-bottom: 4px;
+}
+
+.risk-desc {
+  font-size: 12px;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+
+.risk-time {
+  font-size: 11px;
+  color: var(--text-light);
+  opacity: 0.7;
+}
+
+/* ============ 反馈报告 ============ */
+.feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feedback-item {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f7fdfc;
+}
+
+.feedback-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gradient-main);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.feedback-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.feedback-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.feedback-user {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--deep);
+}
+
+.feedback-role {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: rgba(0, 184, 169, 0.1);
+  color: var(--primary-dark);
+  border-radius: 8px;
+}
+
+.feedback-score {
+  font-size: 12px;
+  color: #ffc107;
+  margin-left: auto;
+}
+
+.feedback-content {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+
+.feedback-time {
+  font-size: 11px;
+  color: var(--text-light);
+  opacity: 0.7;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 860px) {
+  .dash-row {
+    grid-template-columns: 1fr;
+  }
+}

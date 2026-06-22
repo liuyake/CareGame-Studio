@@ -1,0 +1,219 @@
+:root {
+  --primary: #00b8a9;
+  --primary-dark: #00897b;
+  --secondary: #0064d2;
+  --accent: #4dd0e1;
+  --deep: #0a2540;
+  --deep-2: #0f3b5c;
+  --light: #e0f7f5;
+  --text: #1a2b3c;
+  --text-light: #5a6c7c;
+  --white: #ffffff;
+  --gradient-main: linear-gradient(135deg, #00b8a9 0%, #0064d2 100%);
+  --gradient-hero: linear-gradient(135deg, #0a2540 0%, #0f3b5c 50%, #00897b 100%);
+  --gradient-card: linear-gradient(135deg, #4dd0e1 0%, #00b8a9 100%);
+  --shadow-sm: 0 4px 12px rgba(10, 37, 64, 0.06);
+  --shadow-md: 0 8px 24px rgba(0, 184, 169, 0.12);
+  --shadow-lg: 0 20px 40px rgba(0, 184, 169, 0.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--white);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* ============ 通用按钮 ============ */
+.btn {
+  padding: 14px 32px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--gradient-main);
+  color: var(--white);
+  box-shadow: 0 8px 24px rgba(0, 184, 169, 0.4);
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(0, 184, 169, 0.55);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--accent);
+}
+
+.btn-outline {
+  background: var(--white);
+  color: var(--primary-dark);
+  border: 1px solid rgba(0, 184, 169, 0.4);
+}
+
+.btn-outline:hover {
+  background: var(--light);
+  border-color: var(--primary);
+}
+
+/* ============ 通用 Section ============ */
+.section {
+  padding: 100px 5%;
+  position: relative;
+}
+
+.section-header {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 60px;
+}
+
+.section-tag {
+  display: inline-block;
+  padding: 6px 16px;
+  background: rgba(0, 184, 169, 0.1);
+  color: var(--primary-dark);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  letter-spacing: 1px;
+}
+
+.section-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  color: var(--deep);
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+.section-desc {
+  font-size: 16px;
+  color: var(--text-light);
+  line-height: 1.7;
+}
+
+/* ============ 卡片基础 ============ */
+.card {
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0, 184, 169, 0.08);
+  transition: all 0.4s ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(0, 184, 169, 0.3);
+}
+
+/* ============ 页面容器 ============ */
+.page {
+  min-height: 100vh;
+  padding-top: 80px;
+}
+
+.page-header {
+  background: var(--gradient-hero);
+  color: var(--white);
+  padding: 60px 5% 50px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(77, 208, 225, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77, 208, 225, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+}
+
+.page-header-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.page-subtitle {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 700px;
+}
+
+.page-body {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 5%;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 768px) {
+  .section {
+    padding: 70px 5%;
+  }
+  .page-body {
+    padding: 40px 5%;
+  }
+}
